@@ -2,7 +2,7 @@
 
 Things we learned testing business apps with no QA team. Each one is built into the runner or the matrix.
 
-**Test the build you ship.** A Debug build of one of our apps had a sign-in shortcut that accepted any password, for convenience while developing. Every sign-in test passed against Debug, and proved nothing. Build once, in Release, and run every suite against that build with `--no-build`. Bonus: it is faster than every test project building on its own.
+**Test the build you ship.** Debug builds tend to collect shortcuts for convenience while developing, such as a sign-in that accepts any password. Every sign-in test passes against a build like that, and proves nothing. Build once, in Release, and run every suite against that build with `--no-build`. Bonus: it is faster than every test project building on its own.
 
 **Write the spec from people, not from the code.** If the expected answer is read from the code under test, the test agrees with the code by construction. The access matrix is typed in from what the product owner said, and the tests compare.
 

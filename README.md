@@ -114,7 +114,7 @@ If you use [Claude Code](https://claude.com/claude-code), the repo is also a plu
 
 ## Lessons behind it
 
-Short, from real projects: [docs/lessons.md](docs/lessons.md). The headline: *a Debug build of one of our apps had a sign-in shortcut that accepted any password*, so a test run against Debug proved nothing about sign-in. Hence: build once, in Release, test that.
+Short, from real projects: [docs/lessons.md](docs/lessons.md). The headline: *Debug builds tend to collect shortcuts, such as a sign-in that accepts any password*, so a test run against Debug proves nothing about sign-in. Hence: build once, in Release, test that.
 
 ## About
 
