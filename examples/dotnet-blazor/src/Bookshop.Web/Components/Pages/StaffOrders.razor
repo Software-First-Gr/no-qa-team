@@ -1,0 +1,7 @@
+@page "/staff/orders"
+@attribute [Authorize(Roles = "Staff,Admin")]
+@inject Store Store
+
+<PageTitle>All orders</PageTitle>
+<h1>All orders</h1>
+<OrderTable Orders="Store.Orders" ShowCustomer="true" />

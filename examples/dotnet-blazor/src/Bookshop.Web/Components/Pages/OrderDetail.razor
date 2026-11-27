@@ -1,0 +1,34 @@
+@page "/orders/{Id:int}"
+@attribute [Authorize]
+@inject Store Store
+
+@* PLANTED BUG (on purpose, for the walkthrough): this page checks that you are
+   signed in, but not that the order is yours. OrderAccess.CanView exists and is
+   unit-tested; the page simply never calls it. The access matrix catches it:
+   a customer opening the other customer's order gets "Opens" where the spec
+   says "NotFound". See docs/walkthrough.md for the fix. *@
+@if (order is null)
+{
+    <NotFoundMarker Message="No such order." />
+}
+else
+{
+    <PageTitle>Order @order.Id</PageTitle>
+    <h1>Order @order.Id</h1>
+    <p>Customer: @order.Customer · placed @order.PlacedOn · @order.Status</p>
+    <table>
+        <tr><th>Book</th><th>Qty</th><th>Price</th></tr>
+        @foreach (var l in order.Lines)
+        {
+            <tr><td>@l.Title</td><td>@l.Quantity</td><td>€@l.Total.ToString("0.00")</td></tr>
+        }
+        <tr><td>Discount</td><td></td><td>−€@order.Discount.ToString("0.00")</td></tr>
+        <tr><th>Total</th><th></th><th>€@order.Total.ToString("0.00")</th></tr>
+    </table>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Order? order;
+    protected override void OnParametersSet() => order = Store.FindOrder(Id);
+}

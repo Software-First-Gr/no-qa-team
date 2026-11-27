@@ -1,0 +1,9 @@
+@* The E2E access matrix looks for .e2e-not-found to tell "not found" from "opens". *@
+<div class="e2e-not-found">
+    <h1>Not found</h1>
+    <p>@(Message ?? "There is nothing here.")</p>
+</div>
+
+@code {
+    [Parameter] public string? Message { get; set; }
+}

@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+
+<nav>
+    <a href="/">Bookshop</a>
+    <a href="/books">Books</a>
+    <AuthorizeView Roles="Customer"><a href="/account/orders">My orders</a></AuthorizeView>
+    <AuthorizeView Roles="Staff,Admin"><a href="/staff/orders">All orders</a></AuthorizeView>
+    <AuthorizeView Roles="Admin"><a href="/admin/users">Users</a></AuthorizeView>
+    <span class="who">
+        <AuthorizeView>
+            <Authorized>
+                @context.User.FindFirst("display")?.Value
+                <form method="post" action="/logout"><AntiforgeryToken /><button type="submit">Sign out</button></form>
+            </Authorized>
+            <NotAuthorized><a href="/login">Sign in</a></NotAuthorized>
+        </AuthorizeView>
+    </span>
+</nav>
+<main>@Body</main>

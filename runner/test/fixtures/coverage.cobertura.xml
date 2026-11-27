@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.8" branch-rate="0.6" version="1.9" timestamp="1">
+  <packages>
+    <package name="Shop.Core" line-rate="0.925" branch-rate="0.81" complexity="10">
+      <classes />
+    </package>
+    <package name="Shop.Web" line-rate="0.4" branch-rate="0.2" complexity="10">
+      <classes />
+    </package>
+  </packages>
+</coverage>

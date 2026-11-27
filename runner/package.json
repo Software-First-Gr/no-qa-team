@@ -1,0 +1,46 @@
+{
+  "name": "no-qa-team",
+  "version": "0.1.0",
+  "description": "A local test runner with a dashboard, plus the role × page access matrix pattern. For teams with no QA team.",
+  "type": "module",
+  "bin": {
+    "no-qa-team": "bin/cli.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "public",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "testing",
+    "test-runner",
+    "dashboard",
+    "dotnet",
+    "playwright",
+    "access-control",
+    "authorization",
+    "e2e"
+  ],
+  "author": "Software First (https://softwarefirst.gr)",
+  "homepage": "https://github.com/Software-First-Gr/no-qa-team#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Software-First-Gr/no-qa-team.git",
+    "directory": "runner"
+  },
+  "license": "MIT",
+  "types": "./src/index.d.ts"
+}

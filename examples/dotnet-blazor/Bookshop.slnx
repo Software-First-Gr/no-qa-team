@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bookshop.Core/Bookshop.Core.csproj" />
+    <Project Path="src/Bookshop.Web/Bookshop.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bookshop.Core.Tests/Bookshop.Core.Tests.csproj" />
+    <Project Path="tests/Bookshop.E2E/Bookshop.E2E.csproj" />
+  </Folder>
+</Solution>

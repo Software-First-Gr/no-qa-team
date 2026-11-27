@@ -1,0 +1,19 @@
+@page "/books/{Id:int}"
+@inject Store Store
+
+@if (book is null)
+{
+    <NotFoundMarker Message="No such book." />
+}
+else
+{
+    <PageTitle>@book.Title</PageTitle>
+    <h1>@book.Title</h1>
+    <p>by @book.Author · €@book.Price.ToString("0.00")</p>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Book? book;
+    protected override void OnParametersSet() => book = Store.FindBook(Id);
+}

@@ -1,0 +1,13 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = "Admin")]
+@inject Store Store
+
+<PageTitle>Users</PageTitle>
+<h1>Users</h1>
+<table>
+    <tr><th>User</th><th>Name</th><th>Role</th></tr>
+    @foreach (var u in Store.Users)
+    {
+        <tr><td>@u.UserName</td><td>@u.DisplayName</td><td>@u.Role</td></tr>
+    }
+</table>

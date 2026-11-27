@@ -1,0 +1,13 @@
+@page "/account/orders"
+@attribute [Authorize(Roles = "Customer")]
+@inject Store Store
+
+<PageTitle>My orders</PageTitle>
+<h1>My orders</h1>
+<OrderTable Orders="Store.OrdersOf(User.Identity!.Name!)" />
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> Auth { get; set; } = default!;
+    private ClaimsPrincipal User = new();
+    protected override async Task OnInitializedAsync() => User = (await Auth).User;
+}

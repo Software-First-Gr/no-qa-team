@@ -1,0 +1,52 @@
+@page "/login"
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject Store Store
+@inject NavigationManager Nav
+
+<PageTitle>Sign in</PageTitle>
+<h1>Sign in</h1>
+@if (failed)
+{
+    <p class="banner" role="alert">Wrong user name or password.</p>
+}
+<EditForm Model="Input" FormName="login" OnValidSubmit="SignIn" method="post">
+    <label for="username">User name</label>
+    <InputText id="username" @bind-Value="Input!.UserName" autocomplete="username" />
+    <label for="password">Password</label>
+    <InputText id="password" type="password" @bind-Value="Input!.Password" autocomplete="current-password" />
+    <div><button type="submit">Sign in</button></div>
+</EditForm>
+<p class="hint">Demo users: ana and ben (customers), sam (staff), ada (admin). Password: @Seed.DemoPassword</p>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private LoginInput? Input { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    private bool failed;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignIn()
+    {
+        var user = Store.SignIn(Input!.UserName, Input.Password);
+        if (user is null)
+        {
+            failed = true;
+            return;
+        }
+        var identity = new ClaimsIdentity(
+            [new(ClaimTypes.Name, user.UserName), new(ClaimTypes.Role, user.Role.ToString()), new("display", user.DisplayName)],
+            CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        // Only local return addresses: never bounce a signed-in user to another site.
+        var target = ReturnUrl is { Length: > 0 } r && r.StartsWith('/') && !r.StartsWith("//") ? r : "/";
+        Nav.NavigateTo(target);
+    }
+
+    private sealed class LoginInput
+    {
+        public string UserName { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+}

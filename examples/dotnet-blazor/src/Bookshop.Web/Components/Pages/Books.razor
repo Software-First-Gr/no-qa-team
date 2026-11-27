@@ -1,0 +1,12 @@
+@page "/books"
+@inject Store Store
+
+<PageTitle>Books</PageTitle>
+<h1>Books</h1>
+<table>
+    <tr><th>Title</th><th>Author</th><th>Price</th></tr>
+    @foreach (var b in Store.Books)
+    {
+        <tr><td><a href="/books/@b.Id">@b.Title</a></td><td>@b.Author</td><td>€@b.Price.ToString("0.00")</td></tr>
+    }
+</table>

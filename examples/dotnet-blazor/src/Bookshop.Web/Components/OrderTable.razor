@@ -1,0 +1,16 @@
+<table>
+    <tr><th>Order</th>@if (ShowCustomer) { <th>Customer</th> }<th>Placed</th><th>Status</th><th>Total</th></tr>
+    @foreach (var o in Orders)
+    {
+        <tr>
+            <td><a href="/orders/@o.Id">@o.Id</a></td>
+            @if (ShowCustomer) { <td>@o.Customer</td> }
+            <td>@o.PlacedOn</td><td>@o.Status</td><td>€@o.Total.ToString("0.00")</td>
+        </tr>
+    }
+</table>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<Order> Orders { get; set; } = [];
+    [Parameter] public bool ShowCustomer { get; set; }
+}

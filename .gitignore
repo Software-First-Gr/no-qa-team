@@ -1,0 +1,11 @@
+.noqa/
+.DS_Store
+node_modules/
+# .NET build output (scoped: runner/bin holds the CLI and must stay tracked)
+examples/**/bin/
+examples/**/obj/
+TestResults/
+dist/
+coverage/
+test-results/
+playwright-report/

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>no-qa-team</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #fff; --ink: #1c1b19; --muted: #6d6a63; --line: #e4e1da;
+    --pass: #1f8a4c; --fail: #c4352b; --skip: #a8740d; --run: #2f62d1; --idle: #b9b5ac;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141412; --panel: #1d1c1a; --ink: #ecebe7; --muted: #9a968d; --line: #2e2c29;
+      --pass: #46c37b; --fail: #ef6b5f; --skip: #e0a93a; --run: #6f97f0; --idle: #57544e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  h1 { font-size: 16px; margin: 0 12px 0 0; letter-spacing: -.01em; }
+  h1 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .pill { padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--line); }
+  .pill.running { background: var(--run); color: #fff; } .pill.ok { background: var(--pass); color: #fff; } .pill.bad { background: var(--fail); color: #fff; }
+  .spacer { flex: 1; }
+  button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--muted); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  button.danger { color: var(--fail); border-color: var(--fail); }
+  .group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .group > span { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  main { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(360px, 1fr); gap: 16px; padding: 16px 20px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .preflight { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px; margin-top: 12px; }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+  .chip.ok::before { content: "● "; color: var(--pass); } .chip.no::before { content: "● "; color: var(--skip); }
+  .phase { padding: 10px 0 4px; }
+  .phase + .phase { border-top: 1px solid var(--line); }
+  .phase h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 16px 6px; display: flex; justify-content: space-between; }
+  .suite { display: grid; grid-template-columns: 20px 10px 1fr auto; gap: 10px; align-items: start; padding: 8px 16px; cursor: pointer; border-left: 3px solid transparent; }
+  .suite:hover { background: color-mix(in srgb, var(--line) 40%, transparent); }
+  .suite.sel { border-left-color: var(--ink); background: color-mix(in srgb, var(--line) 55%, transparent); }
+  .suite input { margin: 3px 0 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--idle); }
+  .dot.passed { background: var(--pass); } .dot.failed { background: var(--fail); } .dot.skipped, .dot.cancelled { background: var(--skip); }
+  .dot.running { background: var(--run); animation: pulse 1s infinite; } .dot.queued { background: transparent; border: 2px solid var(--run); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .name { font-weight: 600; } .desc { color: var(--muted); font-size: 12.5px; }
+  .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .reason { font-size: 12.5px; margin-top: 3px; } .reason.failed { color: var(--fail); } .reason.skipped, .reason.cancelled { color: var(--skip); }
+  .right { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .counts b { color: var(--ink); font-weight: 600; }
+  .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--run); transition: width .5s linear; }
+  .log { position: sticky; top: 74px; display: flex; flex-direction: column; height: calc(100vh - 110px); }
+  .log header { position: static; padding: 10px 14px; border-radius: 10px 10px 0 0; }
+  .log header b { font-size: 13px; }
+  pre { margin: 0; padding: 12px 14px; overflow: auto; flex: 1; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+  pre .e { color: var(--fail); } pre .ok { color: var(--pass); } pre .cmd { color: var(--run); }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .history { padding: 0 20px 24px; }
+  .history h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .runs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .run { font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+  .run.ok { border-left: 3px solid var(--pass); } .run.bad { border-left: 3px solid var(--fail); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--panel); padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 0 20px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">no-qa-team</h1>
+  <span id="status" class="pill">idle</span>
+  <span class="spacer"></span>
+  <div class="group" id="presets"><span>Presets</span></div>
+  <div class="group">
+    <button id="failed" title="Run again only what failed last time">Failed</button>
+    <button id="runSel" class="primary">Run selected</button>
+    <button id="cancel" class="danger" hidden>Cancel</button>
+    <button id="copy" title="Copy every failed suite's reason and log tail, ready to paste">Copy failed logs</button>
+  </div>
+</header>
+<div class="preflight" id="preflight"></div>
+<main>
+  <section class="card" id="suites"></section>
+  <section class="card log">
+    <header><b id="logTitle">Log</b><span class="spacer"></span><label class="desc"><input type="checkbox" id="follow" checked> follow</label></header>
+    <pre id="log"><span class="empty">Pick a suite to see its log.</span></pre>
+  </section>
+</main>
+<section class="history"><h2>Recent runs</h2><div class="runs" id="runs"></div></section>
+<footer>no-qa-team · made by <a href="https://softwarefirst.gr" target="_blank" rel="noopener">Software First</a></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const secs = (ms) => ms == null ? '' : ms < 60000 ? (ms / 1000).toFixed(1) + 's' : Math.floor(ms / 60000) + 'm ' + Math.round((ms % 60000) / 1000) + 's';
+let snap = null, selected = null;
+const checked = new Set(JSON.parse(localStorage.getItem('noqa.checked') || '[]'));
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) toast(j.error || 'Request failed');
+  return j;
+}
+
+function render() {
+  if (!snap) return;
+  const st = snap.state;
+  document.title = (st.running ? '● ' : '') + snap.name + ' · no-qa-team';
+  $('title').innerHTML = esc(snap.name) + '<small>no-qa-team</small>';
+
+  const rows = Object.values(st.suites);
+  const bad = rows.some((r) => r.status === 'failed');
+  const pill = $('status');
+  if (st.running) { pill.className = 'pill running'; pill.textContent = 'running ' + (st.label || '') + ' · ' + secs(Date.now() - st.startedAt); }
+  else if (snap.lock) { pill.className = 'pill running'; pill.textContent = 'busy: another run (pid ' + snap.lock.pid + ')'; }
+  else if (st.finishedAt) { pill.className = 'pill ' + (bad ? 'bad' : 'ok'); pill.textContent = (bad ? 'failed' : 'passed') + ' · ' + (st.label || '') + ' · ' + secs(st.finishedAt - st.startedAt); }
+  else { pill.className = 'pill'; pill.textContent = 'idle'; }
+
+  const busy = st.running || !!snap.lock;
+  $('cancel').hidden = !st.running;
+  $('runSel').disabled = busy || checked.size === 0;
+  $('runSel').textContent = checked.size ? 'Run selected (' + checked.size + ')' : 'Run selected';
+  $('failed').disabled = busy || snap.lastFailed.length === 0;
+  $('failed').textContent = 'Failed' + (snap.lastFailed.length ? ' (' + snap.lastFailed.length + ')' : '');
+  $('copy').disabled = !bad;
+
+  const pr = $('presets');
+  pr.innerHTML = '<span>Presets</span>' + Object.keys(snap.presets).map((p) => '<button data-preset="' + esc(p) + '"' + (busy ? ' disabled' : '') + ' title="' + esc(snap.presets[p].join(', ')) + '">' + esc(p) + '</button>').join('');
+
+  $('preflight').innerHTML = Object.entries(st.preflight || {}).map(([n, r]) => '<span class="chip ' + (r.ok ? 'ok' : 'no') + '" title="' + esc(r.detail) + '">' + esc(n) + (r.ok ? '' : ': ' + esc(r.detail)) + '</span>').join('');
+
+  $('suites').innerHTML = snap.phases.map((p) => {
+    const list = snap.suites.filter((s) => s.phase === p.id);
+    if (!list.length) return '';
+    return '<div class="phase"><h2><span>' + esc(p.name) + '</span><span>' + (p.parallel > 1 ? p.parallel + ' at once' : 'one at a time') + '</span></h2>' + list.map((s) => {
+      const r = st.suites[s.id] || {};
+      const status = r.status || 'idle';
+      const meta = [s.needs.length && 'needs ' + s.needs.join(', '), s.after.length && 'after ' + s.after.join(', '), s.coverage && 'coverage ≥ ' + [s.coverage.line, s.coverage.branch].filter((x) => x != null).join(' / ') + '%', s.optIn && 'opt-in'].filter(Boolean).join(' · ');
+      let right = '';
+      if (r.counts) right += '<div class="counts"><b>' + r.counts.passed + '</b> passed' + (r.counts.failed ? ' · <b style="color:var(--fail)">' + r.counts.failed + '</b> failed' : '') + (r.counts.skipped ? ' · ' + r.counts.skipped + ' skipped' : '') + '</div>';
+      if (r.coverage && r.coverage.line != null) right += '<div>cov ' + r.coverage.line + '% / ' + r.coverage.branch + '%</div>';
+      if (r.durationMs != null) right += '<div>' + secs(r.durationMs) + '</div>';
+      else if (status === 'running') right += '<div>' + secs(Date.now() - r.startedAt) + ' / ~' + s.expected + 's</div>';
+      else right += '<div>~' + s.expected + 's</div>';
+      const pct = status === 'running' ? Math.min(97, ((Date.now() - r.startedAt) / 1000 / Math.max(1, s.expected)) * 100) : 0;
+      return '<div class="suite' + (selected === s.id ? ' sel' : '') + '" data-id="' + esc(s.id) + '">' +
+        '<input type="checkbox" data-check="' + esc(s.id) + '"' + (checked.has(s.id) ? ' checked' : '') + '>' +
+        '<span class="dot ' + status + '" title="' + status + '"></span>' +
+        '<div><div class="name">' + esc(s.name) + '</div>' + (s.desc ? '<div class="desc">' + esc(s.desc) + '</div>' : '') +
+        (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') +
+        (r.reason ? '<div class="reason ' + status + '">' + esc(r.reason) + '</div>' : '') +
+        (status === 'running' ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '') + '</div>' +
+        '<div class="right">' + right + '</div></div>';
+    }).join('') + '</div>';
+  }).join('');
+
+  $('runs').innerHTML = snap.history.length ? snap.history.map((h) => '<span class="run ' + (h.ok ? 'ok' : 'bad') + '" title="' + new Date(h.startedAt).toLocaleString() + '">' + esc(h.label) + ' · ' + h.counts.passed + '✓' + (h.counts.failed ? ' ' + h.counts.failed + '✗' : '') + (h.counts.skipped ? ' ' + h.counts.skipped + '–' : '') + ' · ' + secs(h.durationMs) + '</span>').join('') : '<span class="desc">No runs yet.</span>';
+}
+
+function paintLine(line) {
+  const cls = /^\$ /.test(line) ? 'cmd' : /(error|fail|✗|exception)/i.test(line) && !/\b0 (error|warning)|failed:\s+0\b|\b0 failed/i.test(line) ? 'e' : /(passed!|✓)/i.test(line) ? 'ok' : '';
+  return cls ? '<span class="' + cls + '">' + esc(line) + '</span>' : esc(line);
+}
+
+async function showLog(id) {
+  selected = id;
+  const s = snap.suites.find((x) => x.id === id);
+  $('logTitle').textContent = s ? s.name : id;
+  const text = await (await fetch('/api/log/' + encodeURIComponent(id))).text();
+  $('log').innerHTML = text ? text.split('\n').map(paintLine).join('\n') : '<span class="empty">No log yet.</span>';
+  if ($('follow').checked) $('log').scrollTop = $('log').scrollHeight;
+  render();
+}
+
+document.addEventListener('click', async (e) => {
+  const t = e.target;
+  if (t.dataset.check) {
+    t.checked ? checked.add(t.dataset.check) : checked.delete(t.dataset.check);
+    localStorage.setItem('noqa.checked', JSON.stringify([...checked]));
+    e.stopPropagation(); render(); return;
+  }
+  if (t.dataset.preset) return post('/api/run', { preset: t.dataset.preset });
+  const row = t.closest('.suite');
+  if (row) return showLog(row.dataset.id);
+});
+$('runSel').onclick = () => post('/api/run', { ids: [...checked] });
+$('failed').onclick = () => post('/api/run', { failed: true });
+$('cancel').onclick = () => post('/api/cancel');
+$('copy').onclick = async () => {
+  const text = await (await fetch('/api/failed-logs')).text();
+  try { await navigator.clipboard.writeText(text); toast('Failed logs copied'); } catch { toast('Clipboard blocked by the browser'); }
+};
+
+const es = new EventSource('/api/events');
+es.addEventListener('state', (e) => {
+  const prev = snap && snap.state.running;
+  snap = JSON.parse(e.data);
+  if (!prev && snap.state.running && selected && snap.state.suites[selected]) $('log').innerHTML = '';
+  render();
+});
+es.addEventListener('log', (e) => {
+  const { id, line } = JSON.parse(e.data);
+  if (!selected && snap) { const first = Object.entries(snap.state.suites).find(([, r]) => r.status === 'running'); if (first && first[0] === id) { showLog(id); return; } }
+  if (id !== selected) return;
+  const pre = $('log');
+  if (pre.querySelector('.empty')) pre.innerHTML = '';
+  pre.insertAdjacentHTML('beforeend', (pre.textContent ? '\n' : '') + paintLine(line));
+  if ($('follow').checked) pre.scrollTop = pre.scrollHeight;
+});
+es.addEventListener('error', (e) => { if (e.data) toast(JSON.parse(e.data).message); });
+setInterval(() => { if (snap && snap.state.running) render(); }, 1000);
+</script>
+</body>
+</html>

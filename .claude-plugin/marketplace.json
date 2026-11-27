@@ -1,0 +1,15 @@
+{
+  "name": "software-first",
+  "description": "Open-source developer tools from Software First (softwarefirst.gr).",
+  "owner": {
+    "name": "Software First",
+    "url": "https://softwarefirst.gr"
+  },
+  "plugins": [
+    {
+      "name": "no-qa-team",
+      "source": "./",
+      "description": "A local test runner with a dashboard, and an access matrix that checks every role against every page."
+    }
+  ]
+}
