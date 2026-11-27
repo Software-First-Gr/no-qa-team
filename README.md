@@ -7,7 +7,7 @@ For small teams that ship real software with no QA department: the developers *a
 1. **A local test runner** with a live dashboard. One config file, any stack: `dotnet test`, Vitest, Jest, Playwright, `node --test`. Zero dependencies.
 2. **The access matrix**: a pattern (not a library) that signs in as every kind of user and opens every page, then reports *all* the places where the app disagrees with the spec, in one run.
 
-<!-- TODO before launch: demo GIF of the dashboard running the root config -->
+![The dashboard running all nine suites of this repo: .NET and React, unit tests, coverage gates and both access matrices, green in about 9 seconds](docs/demo.gif)
 
 ```
 ✓ .NET: build (Release) · 0.4s

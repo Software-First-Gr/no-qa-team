@@ -199,7 +199,7 @@ export class Runner extends EventEmitter {
       try {
         child = spawn(cmd, args, {
           cwd: s.cwd,
-          env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', NOQA: '1', NOQA_COVERAGE_DIR: covDir ?? '', ...s.env },
+          env: childEnv(s.env, covDir),
           shell,
           detached: !isWin, // own process group, so cancel kills the whole tree
           stdio: ['ignore', 'pipe', 'pipe'],
@@ -355,4 +355,11 @@ export async function pool(items, limit, fn) {
     while (queue.length) await fn(queue.shift());
   });
   await Promise.all(workers);
+}
+
+// FORCE_COLOR=0 keeps logs plain. NO_COLOR is dropped: Node warns in every child when both are set.
+function childEnv(extra, covDir) {
+  const env = { ...process.env, FORCE_COLOR: '0', NOQA: '1', NOQA_COVERAGE_DIR: covDir ?? '', ...extra };
+  if (!extra || !('NO_COLOR' in extra)) delete env.NO_COLOR;
+  return env;
 }

@@ -65,7 +65,7 @@ export default {
       id: 'dotnet-matrix',
       phase: 'browser',
       name: '.NET: access matrix in the browser',
-      desc: 'Blazor. 5 personas × 12 visits. One known gap, pinned on purpose.',
+      desc: 'Blazor. 5 personas × 12 visits. One planted bug, pinned as known gaps.',
       cwd: 'examples/dotnet-blazor',
       run: 'dotnet test tests/Bookshop.E2E -c Release --no-build --filter Category=E2E',
       after: ['dotnet-build'],

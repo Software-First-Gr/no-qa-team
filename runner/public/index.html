@@ -175,8 +175,9 @@ async function showLog(id) {
   selected = id;
   const s = snap.suites.find((x) => x.id === id);
   $('logTitle').textContent = s ? s.name : id;
-  const text = await (await fetch('/api/log/' + encodeURIComponent(id))).text();
-  $('log').innerHTML = text ? text.split('\n').map(paintLine).join('\n') : '<span class="empty">No log yet.</span>';
+  const waiting = snap.state.running && snap.state.suites[id] && snap.state.suites[id].status === 'queued';
+  const text = waiting ? '' : await (await fetch('/api/log/' + encodeURIComponent(id))).text();
+  $('log').innerHTML = text ? text.split('\n').map(paintLine).join('\n') : '<span class="empty">' + (waiting ? 'Waiting to start…' : 'No log yet.') + '</span>';
   if ($('follow').checked) $('log').scrollTop = $('log').scrollHeight;
   render();
 }
@@ -203,8 +204,11 @@ $('copy').onclick = async () => {
 const es = new EventSource('/api/events');
 es.addEventListener('state', (e) => {
   const prev = snap && snap.state.running;
+  const prevStart = snap && selected && snap.state.suites[selected] && snap.state.suites[selected].startedAt;
   snap = JSON.parse(e.data);
-  if (!prev && snap.state.running && selected && snap.state.suites[selected]) $('log').innerHTML = '';
+  const nowStart = selected && snap.state.suites[selected] && snap.state.suites[selected].startedAt;
+  if (!prev && snap.state.running && selected && snap.state.suites[selected]) $('log').innerHTML = '<span class="empty">Waiting to start…</span>';
+  else if (nowStart && nowStart !== prevStart) $('log').innerHTML = '';
   render();
 });
 es.addEventListener('log', (e) => {
