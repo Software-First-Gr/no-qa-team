@@ -30,6 +30,9 @@ public sealed record Visit(string Route, string Label, string Url, Persona? Owne
     public override string ToString() => Label == Url ? Url : $"{Url} ({Label})";
 }
 
+/// <summary>A part of a page that only some of the people who may open the page may see. Marked with data-e2e-section="Id".</summary>
+public sealed record Section(string Route, string Id, Persona[] Audience);
+
 /// <summary>
 /// The spec, as data: who may open which page.
 ///
@@ -65,6 +68,22 @@ public static class AccessMatrix
     /// confirm the record exists).
     /// </summary>
     public static readonly IReadOnlySet<string> OwnRecordsOnly = new HashSet<string> { "/orders/{Id:int}" };
+
+    /// <summary>
+    /// Parts of pages with their own audience. Opening the page is one check; seeing a staff panel on a public
+    /// page is another, and the page-level matrix cannot tell. Mark the part in the markup with
+    /// data-e2e-section="id" and list it here; the matrix checks it is there for its audience and absent for
+    /// everyone else who can open the page.
+    /// </summary>
+    public static readonly IReadOnlyList<Section> Sections =
+    [
+        new("/", "open-orders", StaffAndAdmin),
+        new("/staff/orders", "revenue", [Persona.Admin]),
+    ];
+
+    /// <summary>Known section differences: (persona, section id) → why. Same rules as <see cref="KnownGaps"/>.</summary>
+    public static readonly IReadOnlyDictionary<(Persona Persona, string Section), string> KnownSectionGaps =
+        new Dictionary<(Persona, string), string>();
 
     /// <summary>
     /// Known differences between the spec and the app, each with the reason it is

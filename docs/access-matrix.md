@@ -27,6 +27,8 @@ The matrix makes those 200 visits a test that runs in seconds.
 
 **Expected(persona, visit).** Derived from the audience in a few lines.
 
+**Sections.** Parts of a page with their own audience: a staff panel on the public home page, a revenue line only admins see. Mark each in the markup with `data-e2e-section="id"` and list it with its page and audience. See Rule 6.
+
 **Known gaps.** `(persona, visit) → (what really happens, why it is not fixed yet)`. Starts empty. See below.
 
 ## Rule 1: the spec comes from people, not from the code
@@ -74,9 +76,28 @@ Fast tests, no browser, run with your unit tests:
 - every visit is a concrete address with a unique label;
 - every persona is needed (sees at least one signed-in-only page) and has a user to sign in as;
 - every own-record page has a visit per owner;
-- every known gap points at a real visit, differs from the spec, and gives a reason.
+- every known gap points at a real visit, differs from the spec, and gives a reason;
+- every `data-e2e-section` in the code is in the spec, and every section in the spec is still in the code;
+- in Blazor: no component has `[Authorize]` without `@page` (see Rule 6).
 
 How pages are listed: reflection over `RouteAttribute` in Blazor, the route config in React Router, the folder tree in Next.js or Razor Pages, endpoint data sources in MVC or minimal APIs.
+
+## Rule 6: a page that opens can still leak
+
+The page-level matrix asks "may this persona open this page?". A staff-only panel on a page everyone may open passes that check while showing staff data to everyone. So parts with their own audience are sections, and on every page that opened, the test checks each section is there for its audience and absent for everyone else:
+
+```
+NEW    / section 'open-orders': visible, spec says hidden (audience: Staff, Admin)
+```
+
+**The Blazor trap.** `[Authorize]` is only checked on components the router reaches through `@page`. On a child component it compiles, reads like a check, and does nothing: drop that component on an open page and everyone sees it. `<AuthorizeView>` is the check that works inside a page. The .NET example's inventory fails on any `[Authorize]` component without a route, before a browser starts:
+
+```
+[Authorize] on component(s) without @page does nothing, so they show to everyone: OpenOrdersPanel.
+Wrap their content in <AuthorizeView> instead, and add it to AccessMatrix.Sections.
+```
+
+**Hiding is the screen's half.** If a section's data comes from an API, the API must refuse it too, or anyone can call it directly. Sections check what the screen shows; check the API with the same table one level down (see Beyond pages).
 
 ## Judging a visit
 

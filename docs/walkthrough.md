@@ -110,4 +110,5 @@ A fixed gap fails the run on purpose: otherwise the list would fill up with entr
 
 - Remove `@attribute [Authorize(Roles = "Admin")]` from `AdminUsers.razor`. Four personas fail at once, each with `NEW /admin/users: expected …, got Opens`.
 - Add a page, `@page "/reports"`, with no matrix entry. The inventory fails before any browser starts: *New page(s) with no audience. Ask who should see them.*
+- In `Components/OpenOrdersPanel.razor`, replace `<AuthorizeView Roles="Staff,Admin">` with `@attribute [Authorize(Roles = "Staff,Admin")]` (and drop the closing tag). It looks just as protected. The inventory fails at once (*[Authorize] on component(s) without @page does nothing*), and the browser test shows the panel on the home page for Anonymous and both customers.
 - Change `Audience` so Staff may open `/admin/users`, *without* changing the app. Now the matrix and the app disagree, and the run says so. Which one is right is a question for whoever owns the spec, not for whoever is making the build green.

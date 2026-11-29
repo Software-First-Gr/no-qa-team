@@ -2,7 +2,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { pages } from '../src/routes';
-import { audience, expected, gapKey, knownGaps, ownRecordsOnly, personas, users, visits } from '../e2e/access-matrix';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { audience, expected, gapKey, knownGaps, knownSectionGaps, ownRecordsOnly, personas, sections, users, visits } from '../e2e/access-matrix';
 
 const routes = pages.map((p) => p.path);
 const all = visits();
@@ -41,6 +43,30 @@ describe('access matrix inventory', () => {
       expect(gapKey(persona as never, v!)).toBe(key);
       expect(gap.actual, `${key} matches the spec, so it is not a gap`).not.toBe(expected(persona as never, v!));
       expect(gap.why.trim().length).toBeGreaterThan(10);
+    }
+  });
+  it('sections are on pages their audience can open', () => {
+    for (const s of sections) {
+      expect(audience[s.route], `section '${s.id}' is on ${s.route}, which has no audience`).toBeDefined();
+      expect(s.audience.filter((p) => !audience[s.route].includes(p)), `section '${s.id}' lists people who cannot open ${s.route}`).toEqual([]);
+    }
+    expect(new Set(sections.map((s) => s.id)).size).toBe(sections.length);
+  });
+  it('every data-e2e-section in the code is in the spec, and the other way round', () => {
+    const src = join(import.meta.dirname, '..', 'src');
+    const marked = new Set(
+      readdirSync(src, { recursive: true, encoding: 'utf8' })
+        .filter((f) => f.endsWith('.tsx'))
+        .flatMap((f) => [...readFileSync(join(src, f), 'utf8').matchAll(/data-e2e-section="([^"]+)"/g)].map((m) => m[1])),
+    );
+    const spec = new Set(sections.map((s) => s.id));
+    expect([...marked].filter((id) => !spec.has(id)), 'marked section(s) with no audience: ask who should see them').toEqual([]);
+    expect([...spec].filter((id) => !marked.has(id)), 'sections no page marks any more').toEqual([]);
+  });
+  it('known section gaps are real and explained', () => {
+    for (const [key, why] of knownSectionGaps) {
+      expect(sections.some((s) => s.id === key.split('|')[1]), key).toBe(true);
+      expect(why.trim().length).toBeGreaterThan(10);
     }
   });
 });

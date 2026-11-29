@@ -1,0 +1,19 @@
+@inject Store Store
+@*
+    A staff panel shown on the public home page.
+    [Authorize] on this component would do NOTHING: Blazor only checks it on pages reached through a route,
+    so everyone would see the panel. AuthorizeView is the check that works inside a page.
+    The inventory test AuthorizeAttribute_IsOnlyOnPages fails the build if anyone tries the attribute here.
+*@
+<AuthorizeView Roles="Staff,Admin">
+    <aside data-e2e-section="open-orders">
+        <h2>Open orders</h2>
+        <p>@open.Count open, worth €@open.Sum(o => o.Total).ToString("0.00")</p>
+    </aside>
+</AuthorizeView>
+
+@code {
+    private List<Order> open = [];
+
+    protected override void OnInitialized() => open = Store.Orders.Where(o => o.Status == OrderStatus.Placed).ToList();
+}

@@ -1,6 +1,6 @@
 {
   "name": "no-qa-team",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Set up a local test runner with a dashboard, and an access matrix that checks every role against every page. For teams with no QA team.",
   "author": {
     "name": "Software First",
@@ -9,5 +9,13 @@
   "homepage": "https://github.com/Software-First-Gr/no-qa-team",
   "repository": "https://github.com/Software-First-Gr/no-qa-team",
   "license": "MIT",
-  "keywords": ["testing", "test-runner", "access-control", "authorization", "playwright", "dotnet", "react"]
+  "keywords": [
+    "testing",
+    "test-runner",
+    "access-control",
+    "authorization",
+    "playwright",
+    "dotnet",
+    "react"
+  ]
 }

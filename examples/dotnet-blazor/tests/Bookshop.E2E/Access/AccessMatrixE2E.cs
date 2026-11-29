@@ -44,6 +44,8 @@ public class AccessMatrixE2E(BookshopApp app) : IClassFixture<BookshopApp>
             {
                 problems.Add($"NEW    {said}");
             }
+
+            if (actual == Outcome.Opens) await CheckSections(page, persona, visit, problems);
         }
 
         Assert.True(problems.Count == 0, $"{persona}: {problems.Count} difference(s) from the spec\n  " + string.Join("\n  ", problems));
@@ -60,6 +62,26 @@ public class AccessMatrixE2E(BookshopApp app) : IClassFixture<BookshopApp>
         try { await leftLogin; }
         catch (TimeoutException) { }
         new Uri(page.Url).AbsolutePath.ShouldNotBe("/login", $"Sign-in as {user.UserName} failed");
+    }
+
+    /// <summary>On a page that opened: is every section there for its audience, and absent for everyone else?</summary>
+    private static async Task CheckSections(IPage page, Persona persona, Visit visit, List<string> problems)
+    {
+        foreach (var section in AccessMatrix.Sections.Where(s => s.Route == visit.Route))
+        {
+            var visible = await page.Locator($"[data-e2e-section='{section.Id}']").CountAsync() > 0;
+            var expected = section.Audience.Contains(persona);
+            var said = $"{visit} section '{section.Id}': {(visible ? "visible" : "hidden")}, spec says {(expected ? "visible" : "hidden")} (audience: {string.Join(", ", section.Audience)})";
+
+            if (AccessMatrix.KnownSectionGaps.ContainsKey((persona, section.Id)))
+            {
+                if (visible == expected) problems.Add($"FIXED  {visit} section '{section.Id}' now matches the spec. Delete its line from KnownSectionGaps.");
+            }
+            else if (visible != expected)
+            {
+                problems.Add($"NEW    {said}");
+            }
+        }
     }
 
     private async Task<(Outcome, string?)> Judge(IPage page, Visit visit, List<string> scriptErrors)

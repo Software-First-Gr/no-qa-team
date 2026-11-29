@@ -16,6 +16,8 @@ Things we learned testing business apps with no QA team. Each one is built into 
 
 **A gate that stops measuring is no gate.** If the coverage report goes missing (a renamed assembly, a changed filter), the coverage gate fails instead of passing quietly. Same for a test filter that matches nothing: zero tests is a failure.
 
+**A page that opens can still leak.** Checking who may open a page misses the staff panel on the page everyone may open. Give such parts their own audience and check them too. In Blazor, `[Authorize]` on a component without `@page` does nothing at all; the inventory refuses it.
+
 **Not yours is "not found", not "denied".** "Denied" tells the visitor that order 1001 exists. "Not found" tells them nothing.
 
 **Sign in through the front door.** Real form, real password, every run. Test-only login endpoints have a way of shipping.

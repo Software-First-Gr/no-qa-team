@@ -13,9 +13,9 @@ For small teams that ship real software with no QA department: the developers *a
 ✓ .NET: build (Release) · 0.4s
 ✓ React: install · 0.8s
 ✓ React: type check · 0.7s
-✓ .NET: access matrix inventory 8 passed · 0.9s
+✓ .NET: access matrix inventory 12 passed · 0.9s
 ✓ .NET: unit tests 25 passed · cov 90.8/92.1 · 1.1s
-✓ React: unit tests + matrix inventory 16 passed · cov 100/100 · 1.1s
+✓ React: unit tests + matrix inventory 19 passed · cov 100/100 · 1.1s
 ✓ Runner self-tests 20 passed · 4.9s
 ✓ React: access matrix in the browser 5 passed · 2.7s
 ✓ .NET: access matrix in the browser 5 passed · 3.6s
@@ -88,6 +88,8 @@ Known problems you cannot fix today go in `KnownGaps` with a reason, so the run 
 ```
   FIXED  /orders/1001 (ana's order) now matches the spec (NotFound). Delete its line from KnownGaps.
 ```
+
+A page that opens can still leak: a staff panel on the public home page passes the page check. So parts of pages with their own audience are **sections**, checked on every page that opens. And in Blazor, the inventory refuses `[Authorize]` on a component without `@page`, where it silently does nothing ([why](docs/access-matrix.md#rule-6-a-page-that-opens-can-still-leak)).
 
 The pattern, the rules that make it work, and how to add it to your app: [docs/access-matrix.md](docs/access-matrix.md). Step-by-step with the planted bug: [docs/walkthrough.md](docs/walkthrough.md).
 

@@ -3,7 +3,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { DEMO_PASSWORD } from '../server/seed.mjs';
-import { personas, visits, expected, knownGaps, gapKey, users, type Outcome, type Visit } from './access-matrix';
+import { personas, visits, expected, knownGaps, gapKey, users, sections, knownSectionGaps, type Outcome, type Persona, type Visit } from './access-matrix';
 
 /** Pages that ARE the login/denied screens: opening them directly is "opens". */
 const statusPages = new Set(['/login', '/denied']);
@@ -22,6 +22,20 @@ async function judge(page: Page, visit: Visit, problems: string[]): Promise<[Out
   if (await page.locator('.e2e-not-found').count()) return ['notFound'];
   if (path !== visit.url) return ['broken', `redirected to ${path}`];
   return ['opens'];
+}
+
+/** On a page that opened: is every section there for its audience, and absent for everyone else? */
+async function checkSections(page: Page, persona: Persona, visit: Visit, differences: string[]) {
+  for (const section of sections.filter((s) => s.route === visit.route)) {
+    const visible = (await page.locator(`[data-e2e-section="${section.id}"]`).count()) > 0;
+    const want = section.audience.includes(persona);
+    const said = `${visit.url} section '${section.id}': ${visible ? 'visible' : 'hidden'}, spec says ${want ? 'visible' : 'hidden'} (audience: ${section.audience.join(', ')})`;
+    if (knownSectionGaps.has(`${persona}|${section.id}`)) {
+      if (visible === want) differences.push(`FIXED   ${visit.url} section '${section.id}' now matches the spec. Delete its knownSectionGaps line.`);
+    } else if (visible !== want) {
+      differences.push(`NEW     ${said}`);
+    }
+  }
 }
 
 for (const persona of personas) {
@@ -50,6 +64,7 @@ for (const persona of personas) {
       } else if (actual !== want) {
         differences.push(`NEW     ${said}`);
       }
+      if (actual === 'opens') await checkSections(page, persona, visit, differences);
     }
     expect(differences, `${persona}: ${differences.length} difference(s) from the spec\n  ${differences.join('\n  ')}`).toEqual([]);
   });

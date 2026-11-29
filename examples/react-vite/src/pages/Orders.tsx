@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { get } from '../api';
+import { useAuth } from '../auth';
 import { euro, totals, type Order } from '../domain/orders';
 import { useLoad } from '../useLoad';
 import { NotFound } from './Account';
@@ -28,9 +29,18 @@ export function MyOrders() {
 }
 
 export function StaffOrders() {
+  const { user } = useAuth();
   const { data } = useLoad(() => get<Order[]>('/api/orders'), []);
   if (!data) return <p>Loading…</p>;
-  return <section data-settled><h1>All orders</h1><OrderTable orders={data} showCustomer /></section>;
+  const revenue = data.filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + totals(o.lines).total, 0);
+  return (
+    <section data-settled>
+      <h1>All orders</h1>
+      <OrderTable orders={data} showCustomer />
+      {/* Staff manage orders; only admins see the money. */}
+      {user?.role === 'admin' && <p data-e2e-section="revenue">Revenue: {euro(revenue)}</p>}
+    </section>
+  );
 }
 
 /** Signed-in only. Whose order it is, the SERVER decides: not yours = 404 = "not found". */

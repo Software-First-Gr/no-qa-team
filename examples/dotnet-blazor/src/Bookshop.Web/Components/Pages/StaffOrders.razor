@@ -5,3 +5,8 @@
 <PageTitle>All orders</PageTitle>
 <h1>All orders</h1>
 <OrderTable Orders="Store.Orders" ShowCustomer="true" />
+
+@* Staff manage orders; only admins see the money. *@
+<AuthorizeView Roles="Admin">
+    <p data-e2e-section="revenue">Revenue: €@Store.Orders.Where(o => o.Status != OrderStatus.Cancelled).Sum(o => o.Total).ToString("0.00")</p>
+</AuthorizeView>

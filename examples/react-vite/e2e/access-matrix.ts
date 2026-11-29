@@ -38,6 +38,20 @@ export const ownRecordsOnly = new Set(['/orders/:id']);
 export const notFoundRoutes = new Set(['*']);
 
 /**
+ * Parts of pages with their own audience. Opening the page is one check; seeing a staff panel on a public page is
+ * another, and the page-level matrix cannot tell. Mark the part with data-e2e-section="id" and list it here; the
+ * matrix checks it is there for its audience and absent for everyone else who can open the page.
+ */
+export interface Section { route: string; id: string; audience: Persona[] }
+export const sections: Section[] = [
+  { route: '/', id: 'open-orders', audience: staffAndAdmin },
+  { route: '/staff/orders', id: 'revenue', audience: ['admin'] },
+];
+
+/** Known section differences: "persona|section id" → why. Same rules as knownGaps. */
+export const knownSectionGaps = new Map<string, string>([]);
+
+/**
  * Known differences between the spec and the app, each with the reason it is
  * not fixed yet. A NEW difference fails the run. So does a FIXED one: delete its
  * line, so this list only ever holds open questions. Empty: this app matches its spec.
