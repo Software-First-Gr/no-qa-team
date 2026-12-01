@@ -3,6 +3,9 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { DEMO_PASSWORD } from '../server/seed.mjs';
+
+/** MATRIX_PASSWORD: when a deployed app's test accounts use another password. */
+const password = process.env.MATRIX_PASSWORD || DEMO_PASSWORD;
 import { personas, visits, expected, knownGaps, gapKey, users, sections, knownSectionGaps, type Outcome, type Persona, type Visit } from './access-matrix';
 
 /** Pages that ARE the login/denied screens: opening them directly is "opens". */
@@ -47,7 +50,7 @@ for (const persona of personas) {
     if (persona !== 'anonymous') {
       await page.goto('/login');
       await page.fill('#username', users[persona]);
-      await page.fill('#password', DEMO_PASSWORD);
+      await page.fill('#password', password);
       await page.click('main button[type=submit]');
       await expect(page, `sign-in as ${users[persona]} failed`).not.toHaveURL(/\/login/);
     }

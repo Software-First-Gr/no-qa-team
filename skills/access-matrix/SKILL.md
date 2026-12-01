@@ -35,4 +35,6 @@ The pattern, with full examples in .NET (xunit) and React (Playwright Test): htt
 
 8. **Wire it into the runner** (`noqa.config.mjs`): inventory in the fast phase, the browser test in the browser phase, both `after` the build.
 
+9. **Offer the after-deploy run.** Read the base URL from `MATRIX_BASE_URL` and the password from `MATRIX_PASSWORD` (as the examples do), so the same test can run against staging after each deploy. The deployed app must hold the same seed records. Against production, only read-only visits with dedicated test accounts.
+
 Made by Software First (https://softwarefirst.gr).

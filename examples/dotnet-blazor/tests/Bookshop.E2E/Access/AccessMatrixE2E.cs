@@ -55,7 +55,7 @@ public class AccessMatrixE2E(BookshopApp app) : IClassFixture<BookshopApp>
     {
         await page.GotoAsync(app.BaseUrl + "/login");
         await page.FillAsync("#username", user.UserName);
-        await page.FillAsync("#password", Seed.DemoPassword);
+        await page.FillAsync("#password", app.Password);
         // Start waiting before the click, so a fast redirect cannot slip past the wait.
         var leftLogin = page.WaitForURLAsync(url => new Uri(url).AbsolutePath != "/login", new() { Timeout = 15_000, WaitUntil = WaitUntilState.Commit });
         await page.ClickAsync("main button[type=submit]");

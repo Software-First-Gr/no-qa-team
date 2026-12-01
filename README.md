@@ -91,6 +91,8 @@ Known problems you cannot fix today go in `KnownGaps` with a reason, so the run 
 
 A page that opens can still leak: a staff panel on the public home page passes the page check. So parts of pages with their own audience are **sections**, checked on every page that opens. And in Blazor, the inventory refuses `[Authorize]` on a component without `@page`, where it silently does nothing ([why](docs/access-matrix.md#rule-6-a-page-that-opens-can-still-leak)).
 
+The same tests run after deploy too: set `MATRIX_BASE_URL` (and `MATRIX_PASSWORD`) and they test your staging app instead of starting a local one ([how](docs/access-matrix.md#after-deploy)).
+
 The pattern, the rules that make it work, and how to add it to your app: [docs/access-matrix.md](docs/access-matrix.md). Step-by-step with the planted bug: [docs/walkthrough.md](docs/walkthrough.md).
 
 ## Examples

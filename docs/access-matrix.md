@@ -125,6 +125,26 @@ The login, denied, error and not-found pages themselves "open" when visited dire
 
 Or let the Claude Code plugin draft it: `/no-qa-team:access-matrix` lists the pages and asks you who should see each one.
 
+## After deploy
+
+The matrix is plain HTTP with real sign-ins, so the same tests can run against a deployed app. Both examples read two settings:
+
+- `MATRIX_BASE_URL`: the app to test. When it is set, the tests use that app instead of starting their own.
+- `MATRIX_PASSWORD`: the test accounts' password, when it is not the local demo one.
+
+```bash
+# .NET
+MATRIX_BASE_URL=https://staging.example.com MATRIX_PASSWORD=... dotnet test tests/Bookshop.E2E --filter Category=E2E
+# React
+MATRIX_BASE_URL=https://staging.example.com MATRIX_PASSWORD=... npx playwright test
+```
+
+Three things to know:
+
+- **The deployed app needs the same seed records.** The visits name records by id ("ana's order" is order 1001), so seed staging with the same users and records the tests expect. Keep the password in your secret store, not in the repository.
+- **Staging, every deploy.** Run it as a step after each staging deploy: it catches what differs from your machine (a proxy that strips a header, a config that turns on a debug route, an auth setting per environment).
+- **Production: read-only, if at all.** Page visits only read, so they are safe against production with dedicated test accounts. A matrix over API endpoints that book, cancel or delete must leave those visits out against production, or point at a tenant that exists for testing.
+
 ## Beyond pages
 
 The same table works one level down. Swap pages for API endpoints and judge on status codes (200 / 401 / 403 / 404), or for actions (who may ship an order, who may refund). Keep the rules: spec from people, report everything, real sign-in, known gaps that must stay true.
